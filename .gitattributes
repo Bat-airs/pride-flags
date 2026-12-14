@@ -1,0 +1,17 @@
+* text=auto
+
+# 本机 core.autocrlf=true，不写死这几条的话 .sh 会被换成 CRLF、在 Linux 上跑不了
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.html text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+
+# cmd 批处理反过来，必须是 CRLF
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+dist/** -text -eol

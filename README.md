@@ -17,11 +17,7 @@
 
 **直接双击 `index.html`** 就能用（不依赖模块加载、不发任何网络请求）。
 
-想要本地服务（导图更稳、改完刷新就生效）：
-
-```
-双击 start.cmd
-```
+想要本地服务（导图更稳、改完刷新就生效）：Windows 双击 `start.cmd`，Linux / macOS 跑 `./start.sh`。
 
 每次启动都会先问端口：
 
@@ -39,26 +35,45 @@
 命令行也可以：
 
 ```
-py -3 serve.py              # 询问端口
-py -3 serve.py --port 8123  # 直接指定，不询问
-py -3 serve.py --no-open    # 不自动打开浏览器
+py -3 serve.py              # 询问端口（Windows）
+python3 serve.py            # 询问端口（Linux / macOS）
+serve.py --port 8123        # 直接指定，不询问
+serve.py --no-open          # 不自动打开浏览器
 ```
 
-> 只有在真正的控制台（双击打开的窗口）里才会询问；被脚本、计划任务或后台进程拉起时，stdout 不是控制台，它会自动挑一个空闲端口，不会卡在提问上。
+> 只有在真正的控制台里才会询问；被脚本、计划任务或后台进程拉起时，stdout 不是控制台，它会自动挑一个空闲端口，不会卡在提问上。
+>
+> 端口占用检测是分平台的：Windows 查 `netstat` + `tasklist`，Linux / macOS 查 `ss`（没有就退到 `lsof`），所以它报出来的占用进程名是真的。
 
-## 一键包
+## 下载（发行版）
 
-`dist/骄傲旗帜工坊-一键包.zip`：解压到任何位置，双击里面的 `start.cmd` 即可（需要装 Python 3）。整包只有静态文件加一个服务器脚本，不联网、不写注册表。
+不想看代码的话直接下打包好的：
+
+| 平台 | 包 | 用法 |
+| --- | --- | --- |
+| Windows | [骄傲旗帜工坊-v1.0.0-Windows.zip](https://github.com/Bat-airs/pride-flags/releases/latest) | 解压 → 双击 `start.cmd` |
+| Linux / macOS | [骄傲旗帜工坊-v1.0.0-Linux.tar.gz](https://github.com/Bat-airs/pride-flags/releases/latest) | `tar xzf 包名.tar.gz` → `./start.sh` |
+
+两个包都需要本机有 Python 3（Windows 装的时候勾上 py 启动器即可）；没有 Python 也能用——直接双击/打开解压出来的 `index.html`，功能一样，只是没有本地服务。整包只有静态文件加一个服务器脚本，不联网、不写注册表。
+
+想自己重打发行包：
+
+```
+py -3 tools/build_release.py --check     # 打包 + 解压自检（起服务发一次 HTTP 请求）
+```
+
+产物落在 `dist/`，构建是确定性的（条目时间戳固定），同样的源码重打两次字节相同。
 
 ## 目录结构
 
 ```
 pride-flags/
 ├─ index.html            页面骨架
-├─ start.cmd             双击入口：找 Python → 问端口 → 起服务
-├─ serve.py              静态服务（端口询问 / 占用检测 / 自动选端口）
+├─ start.cmd             Windows 双击入口：找 Python → 问端口 → 起服务
+├─ start.sh              Linux / macOS 入口：同上（解压后自带 0755）
+├─ serve.py              静态服务（端口询问 / 占用检测 / 自动选端口，跨平台）
 ├─ README.md
-├─ dist/                 打好的 zip 一键包
+├─ tools/build_release.py  打 Windows zip 与 Linux tar.gz 发行包
 └─ assets/
    ├─ style.css          三套主题的样式（无渐变）
    ├─ flags.js           旗帜数据（颜色 + 几何）

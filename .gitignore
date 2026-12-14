@@ -1,3 +1,5 @@
 .last-port
 __pycache__/
 *.pyc
+
+dist/

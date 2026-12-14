@@ -83,11 +83,11 @@ def find_free(start: int = DEFAULT_PORT, limit: int = 300) -> int:
 def _run_text(cmd) -> str:
     """跑命令拿文本。netstat / tasklist 的输出是 OEM 代码页，按 UTF-8 解会炸，
     所以先收字节再宽松解码——我们只解析其中的 ASCII 表格部分。"""
+    kwargs = {}
+    if os.name == "nt":
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        proc = subprocess.run(
-            cmd, capture_output=True, timeout=6,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        proc = subprocess.run(cmd, capture_output=True, timeout=6, **kwargs)
         return (proc.stdout or b"").decode("utf-8", "replace")
     except Exception:
         return ""
@@ -95,6 +95,31 @@ def _run_text(cmd) -> str:
 
 def who_owns(port: int):
     """找出在监听这个端口的进程（PID 和名字），拿不到就返回 None。"""
+    if os.name != "nt":
+        return _who_owns_posix(port)
+    return _who_owns_windows(port)
+
+
+def _who_owns_posix(port: int):
+    """Linux / macOS：先问 ss（iproute2，几乎所有发行版都有），再退回 lsof。"""
+    out = _run_text(["ss", "-ltnp", f"sport = :{port}"])
+    match = re.search(r'users:\(\("([^"]+)",pid=(\d+)', out)
+    if match:
+        return int(match.group(2)), match.group(1)
+
+    pid = None
+    name = None
+    for line in _run_text(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-Fpc"]).splitlines():
+        if line.startswith("p") and line[1:].isdigit():
+            pid = int(line[1:])
+        elif line.startswith("c") and line[1:]:
+            name = line[1:]
+    if pid:
+        return pid, name or "?"
+    return None
+
+
+def _who_owns_windows(port: int):
     out = _run_text(["netstat", "-ano", "-p", "TCP"])
 
     pid = None
@@ -258,7 +283,8 @@ def main() -> int:
         httpd = ThreadingHTTPServer((HOST, port), Handler)
     except OSError as exc:
         bad(f"绑定端口 {port} 失败：{exc}")
-        say("  换个端口再试：py -3 serve.py --port 8123")
+        launcher = "py -3 serve.py" if os.name == "nt" else "python3 serve.py"
+        say(f"  换个端口再试：{launcher} --port 8123")
         return 1
 
     url = f"http://{HOST}:{port}/"

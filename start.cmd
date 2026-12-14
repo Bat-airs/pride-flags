@@ -17,12 +17,12 @@ pause
 exit /b 1
 
 :use_py
-py -3 serve.py
+py -3 serve.py %*
 set "RC=%errorlevel%"
 goto finish
 
 :use_python
-python serve.py
+python serve.py %*
 set "RC=%errorlevel%"
 goto finish
 
