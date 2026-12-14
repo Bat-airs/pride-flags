@@ -4,8 +4,12 @@
 
 把当前工作区打成两个「解压即用」的发行包：
 
-    dist/骄傲旗帜工坊-v1.0.0-Windows.zip   （index.html + assets + serve.py + start.cmd）
-    dist/骄傲旗帜工坊-v1.0.0-Linux.tar.gz  （index.html + assets + serve.py + start.sh，可执行位）
+    dist/pride-flags-v1.0.0-Windows.zip   （index.html + assets + serve.py + start.cmd）
+    dist/pride-flags-v1.0.0-Linux.tar.gz  （index.html + assets + serve.py + start.sh，可执行位）
+
+文件名一律 ASCII：GitHub Releases 上传资产时会把非 ASCII 字符直接吃掉
+（实测「骄傲旗帜工坊-v1.0.0-Windows.zip」传上去变成「-v1.0.0-Windows.zip」），
+所以包名和包内顶层目录都用 pride-flags-*。
 
 Windows 包用 zip，Linux 包用 tar.gz —— tar 能保住 start.sh 的 0755 权限，
 zip 的 Unix 权限位解压工具支持不一，所以各用各的格式。
@@ -14,7 +18,7 @@ zip 的 Unix 权限位解压工具支持不一，所以各用各的格式。
 
 用法：
     py -3 tools/build_release.py            # 打包
-    py -3 tools/build_release.py --check    # 打包后解压自检（跑一次 serve.py --no-open）
+    py -3 tools/build_release.py --check    # 打包后解压自检（起服务发一次 HTTP 请求）
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ import urllib.request
 import zipfile
 
 VERSION = "1.0.0"
-BASE = f"骄傲旗帜工坊-v{VERSION}"
+BASE = f"pride-flags-v{VERSION}"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 

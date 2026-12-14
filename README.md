@@ -47,12 +47,14 @@ serve.py --no-open          # 不自动打开浏览器
 
 ## 下载（发行版）
 
-不想看代码的话直接下打包好的：
+不想看代码的话直接下打包好的（包名是 ASCII，免得某些镜像 / 命令行下中文名不好处理；解压出来的目录是 `pride-flags-v1.0.0-Windows/` 和 `pride-flags-v1.0.0-Linux/`）：
 
 | 平台 | 包 | 用法 |
 | --- | --- | --- |
-| Windows | [骄傲旗帜工坊-v1.0.0-Windows.zip](https://github.com/Bat-airs/pride-flags/releases/latest) | 解压 → 双击 `start.cmd` |
-| Linux / macOS | [骄傲旗帜工坊-v1.0.0-Linux.tar.gz](https://github.com/Bat-airs/pride-flags/releases/latest) | `tar xzf 包名.tar.gz` → `./start.sh` |
+| Windows 10 / 11 | [pride-flags-v1.0.0-Windows.zip](https://github.com/Bat-airs/pride-flags/releases/download/v1.0.0/pride-flags-v1.0.0-Windows.zip) | 解压 → 双击 `start.cmd` |
+| Linux / macOS | [pride-flags-v1.0.0-Linux.tar.gz](https://github.com/Bat-airs/pride-flags/releases/download/v1.0.0/pride-flags-v1.0.0-Linux.tar.gz) | `tar xzf pride-flags-v1.0.0-Linux.tar.gz` → `cd pride-flags-v1.0.0-Linux` → `./start.sh` |
+
+全部版本：<https://github.com/Bat-airs/pride-flags/releases>
 
 两个包都需要本机有 Python 3（Windows 装的时候勾上 py 启动器即可）；没有 Python 也能用——直接双击/打开解压出来的 `index.html`，功能一样，只是没有本地服务。整包只有静态文件加一个服务器脚本，不联网、不写注册表。
 
@@ -62,7 +64,7 @@ serve.py --no-open          # 不自动打开浏览器
 py -3 tools/build_release.py --check     # 打包 + 解压自检（起服务发一次 HTTP 请求）
 ```
 
-产物落在 `dist/`，构建是确定性的（条目时间戳固定），同样的源码重打两次字节相同。
+产物落在 `dist/`，构建是确定性的（条目时间戳固定、换行号按平台写死），同样的源码重打两次字节相同。
 
 ## 目录结构
 
