@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>骄傲旗帜工坊 · LGBTQ+ 旗帜生成器</title>
+<meta name="description" content="在线生成 LGBTQ+ 骄傲旗帜：任意分辨率、横竖两个方向、社交媒体与视频尺寸预设，支持 PNG / JPG / WebP / SVG 导出。" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121419'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%23E40303'/%3E%3Crect x='6' y='10' width='20' height='3' fill='%23FF8C00'/%3E%3Crect x='6' y='13' width='20' height='3' fill='%23FFED00'/%3E%3Crect x='6' y='16' width='20' height='3' fill='%23008026'/%3E%3Crect x='6' y='19' width='20' height='3' fill='%23004DFF'/%3E%3Crect x='6' y='22' width='20' height='3' fill='%23750787'/%3E%3C/svg%3E" />
+<script>
+  /* 先定主题再绘制，避免闪烁 */
+  (function () {
+    try {
+      var t = localStorage.getItem('pf-theme');
+      if (t === 'light' || t === 'trans' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>骄傲旗帜工坊</h1>
+    <p>任意分辨率 · 横竖两向 · 平台与视频预设</p>
+  </div>
+  <div class="topbar-actions">
+    <div class="seg theme-seg" id="themeSeg" role="group" aria-label="主题">
+      <button type="button" data-t="dark" title="深色主题">深色</button>
+      <button type="button" data-t="light" title="白色主题">白色</button>
+      <button type="button" data-t="trans" title="跨性别配色主题">跨性别</button>
+    </div>
+    <button class="btn ghost" id="btnRandom" type="button" title="随机换一面旗帜">随机</button>
+    <button class="btn ghost" id="btnShare" type="button" title="复制当前设置的链接">分享链接</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar panel">
+    <section class="sec">
+      <div class="sec-head">
+        <h2>旗帜</h2>
+        <span class="hint" id="flagCount"></span>
+      </div>
+      <div class="flag-grid" id="flagGrid" role="listbox" aria-label="旗帜选择"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>条纹方向</h2><span class="hint" id="orientBadgeInline"></span></div>
+      <div class="seg wide" id="orientSeg" role="group" aria-label="条纹方向">
+        <button type="button" data-o="auto">自动</button>
+        <button type="button" data-o="horizontal">横向</button>
+        <button type="button" data-o="vertical">纵向</button>
+      </div>
+      <p class="hint">横向＝条纹左右铺开（标准旗）；纵向＝条纹上下铺开。自动会跟着画布长宽比走。</p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>尺寸</h2><span class="hint">像素</span></div>
+      <div class="field">
+        <label class="lab" for="presetSelect">尺寸预设</label>
+        <select id="presetSelect" class="select"></select>
+      </div>
+
+      <div class="size-row">
+        <label class="box"><span>宽</span><input id="inW" type="number" min="16" max="12000" step="1" inputmode="numeric" aria-label="宽度" /></label>
+        <span class="x" aria-hidden="true">×</span>
+        <label class="box"><span>高</span><input id="inH" type="number" min="16" max="12000" step="1" inputmode="numeric" aria-label="高度" /></label>
+        <button class="icon-btn" id="btnSwap" type="button" title="交换宽高">⇄</button>
+        <button class="icon-btn" id="btnLock" type="button" title="锁定比例" aria-pressed="false">锁</button>
+      </div>
+
+      <div class="chips" id="ratioChips" aria-label="常用比例">
+        <button type="button" data-ar="16:9">16:9</button>
+        <button type="button" data-ar="9:16">9:16</button>
+        <button type="button" data-ar="1:1">1:1</button>
+        <button type="button" data-ar="4:5">4:5</button>
+        <button type="button" data-ar="3:2">3:2</button>
+        <button type="button" data-ar="3:5">3:5 旗面</button>
+      </div>
+      <p class="hint" id="presetNote"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>布料波纹</h2><span class="hint" id="waveVal">关</span></div>
+      <input id="waveRange" class="range" type="range" min="0" max="100" step="1" value="0" aria-label="波纹强度" />
+      <p class="hint">轻微起伏，适合横幅与壁纸。SVG 是矢量格式，导出时不含波纹。</p>
+    </section>
+
+    <section class="sec sec-custom" id="customSec" hidden>
+      <div class="sec-head"><h2>条纹编辑</h2><span class="hint" id="stripeCount"></span></div>
+      <div class="stripes" id="stripeList"></div>
+      <div class="row-btns">
+        <button class="btn ghost sm" id="btnAddStripe" type="button">＋ 添加条纹</button>
+        <button class="btn ghost sm" id="btnEven" type="button">等宽</button>
+        <button class="btn ghost sm" id="btnReverse" type="button">反转</button>
+      </div>
+      <p class="hint">数字是相对宽度权重：1 与 2 表示后一条是前一条的两倍宽。</p>
+    </section>
+  </aside>
+
+  <section class="workspace">
+    <div class="preview-card panel">
+      <div class="preview-head">
+        <div class="titles">
+          <h2 id="flagTitle">进步骄傲旗</h2>
+          <p id="flagNote"></p>
+        </div>
+        <div class="head-right">
+          <span class="badge" id="orientBadge">横向</span>
+          <button class="btn ghost sm" id="btnClone" type="button" title="把当前旗帜的条纹复制到自定义">以此为模板</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="preview" aria-label="旗帜预览"></canvas>
+      </div>
+
+      <div class="preview-foot">
+        <div class="dims">
+          <strong id="dimText">1500 × 500</strong>
+          <span id="ratioText">3 : 1</span>
+          <span id="zoomText" class="dim"></span>
+        </div>
+        <div class="export">
+          <div class="seg" id="fmtSeg" role="group" aria-label="导出格式">
+            <button type="button" data-f="png">PNG</button>
+            <button type="button" data-f="jpeg">JPG</button>
+            <button type="button" data-f="webp">WebP</button>
+            <button type="button" data-f="svg">SVG</button>
+          </div>
+          <button class="btn primary" id="btnDownload" type="button">下载旗帜</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mini-actions">
+      <button class="btn ghost sm" id="btnCopyCss" type="button">复制 CSS 渐变</button>
+      <button class="btn ghost sm" id="btnCopyHex" type="button">复制色值</button>
+      <button class="btn ghost sm" id="btnOpenTab" type="button" title="在新标签页打开原尺寸图片">新标签预览</button>
+      <span class="hint">右键预览图也能直接另存。</span>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>配色参考 Wikimedia Commons 上的标准 SVG 与各社群通行版本，个别旗帜在不同资料中会有色差；需要精确复刻可在「自定义」里逐条改。</p>
+  <p class="dim">纯静态页面 · 不上传任何数据 · 所有渲染都在你的浏览器里完成</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/flags.js"></script>
+<script src="assets/presets.js"></script>
+<script src="assets/render.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/selftest.js"></script>
+</body>
+</html>
